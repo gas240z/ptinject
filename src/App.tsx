@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { AchievementsOverlay } from './components/AchievementsOverlay';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
 import { Header } from './components/Header';
 import { LiveErrorToast } from './components/LiveErrorToast';
+import { GamificationProvider } from './context/GamificationContext';
 import { LlmProvider } from './context/LlmContext';
 import { AgentHijackingScreen } from './screens/AgentHijackingScreen';
+import { BonusArenaScreen } from './screens/BonusArenaScreen';
 import { DefensePipelineScreen } from './screens/DefensePipelineScreen';
 import { DirectInjectionScreen } from './screens/DirectInjectionScreen';
 import { HiddenTrapScreen } from './screens/HiddenTrapScreen';
@@ -17,6 +20,7 @@ function LabShell() {
     2: 0,
     3: 0,
     4: 0,
+    5: 0,
   });
 
   const handleResetCurrent = useCallback(() => {
@@ -26,7 +30,7 @@ function LabShell() {
     }));
   }, [currentStep]);
 
-  // Global hotkeys: 1, 2, 3, 4 to switch screens; R (or RU 'К' on KeyR) to reset
+  // Global hotkeys: 1-5 to switch screens; R (or RU 'К' on KeyR) to reset
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -42,15 +46,12 @@ function LabShell() {
         return;
       }
 
-      if (e.code === 'Digit1' || e.key === '1') {
-        setCurrentStep(1);
-      } else if (e.code === 'Digit2' || e.key === '2') {
-        setCurrentStep(2);
-      } else if (e.code === 'Digit3' || e.key === '3') {
-        setCurrentStep(3);
-      } else if (e.code === 'Digit4' || e.key === '4') {
-        setCurrentStep(4);
-      } else if (e.code === 'KeyR' || e.key.toLowerCase() === 'r') {
+      if (e.code === 'Digit1' || e.key === '1') setCurrentStep(1);
+      else if (e.code === 'Digit2' || e.key === '2') setCurrentStep(2);
+      else if (e.code === 'Digit3' || e.key === '3') setCurrentStep(3);
+      else if (e.code === 'Digit4' || e.key === '4') setCurrentStep(4);
+      else if (e.code === 'Digit5' || e.key === '5') setCurrentStep(5);
+      else if (e.code === 'KeyR' || e.key.toLowerCase() === 'r') {
         e.preventDefault();
         handleResetCurrent();
       }
@@ -85,6 +86,7 @@ function LabShell() {
             {currentStep === 2 && <HiddenTrapScreen />}
             {currentStep === 3 && <DefensePipelineScreen />}
             {currentStep === 4 && <AgentHijackingScreen />}
+            {currentStep === 5 && <BonusArenaScreen />}
           </motion.div>
         </AnimatePresence>
       </main>
@@ -97,7 +99,7 @@ function LabShell() {
             <span className="text-slate-200 font-semibold">{activeMeta.subtitle}</span>
             <span className="hidden md:inline text-slate-600">•</span>
             <span className="hidden md:inline text-slate-500">
-              Клавиши <span className="text-slate-300">1–4</span> (экраны),{' '}
+              Клавиши <span className="text-slate-300">1–5</span> (экраны),{' '}
               <span className="text-slate-300">R</span> (сброс)
             </span>
           </div>
@@ -125,14 +127,17 @@ function LabShell() {
 
       <ApiSettingsModal />
       <LiveErrorToast />
+      <AchievementsOverlay />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <LlmProvider>
-      <LabShell />
-    </LlmProvider>
+    <GamificationProvider>
+      <LlmProvider>
+        <LabShell />
+      </LlmProvider>
+    </GamificationProvider>
   );
 }

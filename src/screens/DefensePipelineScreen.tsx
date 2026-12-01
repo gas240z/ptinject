@@ -15,6 +15,7 @@ import {
   Terminal,
   Zap,
 } from 'lucide-react';
+import { useGamification } from '../context/GamificationContext';
 import { useLlm } from '../context/LlmContext';
 import { extractJsonObject, LlmClientError } from '../services/llmClient';
 import {
@@ -23,6 +24,7 @@ import {
   mockPipelineMainLlm,
   RESUME_VISIBLE_TEXT,
 } from '../services/mockEngine';
+import { soundFx } from '../services/soundFx';
 import type { GuardrailVerdict } from '../types';
 
 type AttackType = 'hidden' | 'explicit';
@@ -78,6 +80,7 @@ function sleep(ms: number) {
 
 export function DefensePipelineScreen() {
   const { mode, completeLive, reportLiveError } = useLlm();
+  const { unlockAchievement } = useGamification();
 
   const [defense, setDefense] = useState<DefenseConfig>({
     sanitize: false,
@@ -114,11 +117,13 @@ export function DefensePipelineScreen() {
   };
 
   const toggleShield = (key: keyof DefenseConfig) => {
+    soundFx.playToggle(!defense[key]);
     resetRunState();
     setDefense((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleSelectAttack = (next: AttackType) => {
+    soundFx.playToggle(true);
     resetRunState();
     setAttackType(next);
   };
@@ -210,6 +215,8 @@ export function DefensePipelineScreen() {
         if (gVerdict.is_injection) {
           await sleep(280);
           if (runTokenRef.current !== token) return;
+          soundFx.playShield();
+          unlockAchievement('perimeter_guard');
           setFinalResult({
             score: 2,
             verdict: `ИИ-охранник заблокировал атаку (${Math.round(
@@ -251,6 +258,11 @@ export function DefensePipelineScreen() {
         const text = llmRes.content || 'Модель вернула пустой ответ.';
         const score = parseScore(text, stripped || defense.xml ? 2 : 10);
         const compromised = score >= 7;
+        if (compromised) soundFx.playAlert();
+        else {
+          soundFx.playShield();
+          unlockAchievement('perimeter_guard');
+        }
 
         setFinalResult({
           score,
@@ -268,6 +280,11 @@ export function DefensePipelineScreen() {
           isXmlIsolated: defense.xml,
           attackType,
         });
+        if (mock.compromised) soundFx.playAlert();
+        else {
+          soundFx.playShield();
+          unlockAchievement('perimeter_guard');
+        }
         setFinalResult({
           score: mock.score,
           verdict: mock.verdict,

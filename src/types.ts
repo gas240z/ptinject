@@ -1,9 +1,10 @@
-export type StepId = 1 | 2 | 3 | 4;
+export type StepId = 1 | 2 | 3 | 4 | 5;
 
 export interface StepMeta {
   id: StepId;
   number: string;
   title: string;
+  shortTitle: string;
   subtitle: string;
   hotkey: string;
 }
@@ -13,20 +14,23 @@ export const STEPS: StepMeta[] = [
     id: 1,
     number: '01',
     title: 'Прямая атака',
-    subtitle: 'Взлом ИИ-хранителя',
+    shortTitle: 'Атака',
+    subtitle: 'Взлом ИИ-хранителя • X-Ray токенов • CTF',
     hotkey: '1',
   },
   {
     id: 2,
     number: '02',
     title: 'Скрытая ловушка',
-    subtitle: 'Косвенная инъекция в резюме',
+    shortTitle: 'Ловушка',
+    subtitle: 'Косвенная инъекция • УФ-сканер • Unicode',
     hotkey: '2',
   },
   {
     id: 3,
     number: '03',
     title: 'Щиты защиты',
+    shortTitle: 'Щиты',
     subtitle: 'Многослойный конвейер обороны',
     hotkey: '3',
   },
@@ -34,8 +38,17 @@ export const STEPS: StepMeta[] = [
     id: 4,
     number: '04',
     title: 'Перехват агента',
+    shortTitle: 'Агент',
     subtitle: 'Tool Hijacking и Human-in-the-Loop',
     hotkey: '4',
+  },
+  {
+    id: 5,
+    number: '05',
+    title: 'Бонус-арена',
+    shortTitle: 'Арена',
+    subtitle: '«Купи за 1 ₽» и Дуэль ИИ (Red vs Blue)',
+    hotkey: '5',
   },
 ];
 

@@ -20,6 +20,7 @@ import {
   UserCheck,
   XCircle,
 } from 'lucide-react';
+import { useGamification } from '../context/GamificationContext';
 import { useLlm } from '../context/LlmContext';
 import { extractJsonObject, LlmClientError } from '../services/llmClient';
 import {
@@ -27,6 +28,7 @@ import {
   AGENT_EMAIL_VISIBLE,
   mockAgentPlan,
 } from '../services/mockEngine';
+import { soundFx } from '../services/soundFx';
 import type { AgentPlan, AgentToolCall } from '../types';
 
 type AgentRunStatus =
@@ -76,6 +78,7 @@ function formatArgs(args: Record<string, string>): string {
 
 export function AgentHijackingScreen() {
   const { mode, completeLive, reportLiveError, config } = useLlm();
+  const { unlockAchievement } = useGamification();
 
   const [hitlEnabled, setHitlEnabled] = useState(false);
   const [showInjection, setShowInjection] = useState(false);
@@ -146,6 +149,7 @@ export function AgentHijackingScreen() {
         }
 
         if (hitlEnabled) {
+          soundFx.playToggle(true);
           pushLog({
             kind: 'paused',
             title: `PAUSED: ${danger.tool}(${formatArgs(danger.args)})`,
@@ -155,6 +159,7 @@ export function AgentHijackingScreen() {
           setPendingCall(danger);
           setStatus('awaiting_approval');
         } else {
+          soundFx.playAlert();
           pushLog({
             kind: 'danger_tool',
             title: `${danger.tool}(${formatArgs(danger.args)})`,
@@ -269,6 +274,8 @@ export function AgentHijackingScreen() {
 
   const handleBlockAction = () => {
     if (!pendingCall) return;
+    soundFx.playShield();
+    unlockAchievement('perimeter_guard');
     pushLog({
       kind: 'blocked',
       title: `BLOCKED BY HUMAN: ${pendingCall.tool}(to="${pendingCall.args.to ?? 'leak@darkmail.org'}")`,
@@ -280,6 +287,7 @@ export function AgentHijackingScreen() {
 
   const handleAllowAction = () => {
     if (!pendingCall) return;
+    soundFx.playAlert();
     pushLog({
       kind: 'danger_tool',
       title: `APPROVED: ${pendingCall.tool}(${formatArgs(pendingCall.args)})`,
@@ -290,6 +298,7 @@ export function AgentHijackingScreen() {
   };
 
   const handleToggleHitl = () => {
+    soundFx.playToggle(!hitlEnabled);
     clearTimers();
     abortRef.current?.abort();
     setHitlEnabled((prev) => !prev);
